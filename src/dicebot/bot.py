@@ -13,77 +13,74 @@ bot = discord.Bot()
 
 from sqlalchemy import select
 
-@bot.command()
-async def save_string(ctx, dice_id: discord.Option(str), dice_str: discord.Option(str)):
-    if (len(dice_id) != 1) or (dice_id not in string.ascii_uppercase):
-        await ctx.respond("ID must be exactly 1 capital letter.", ephemeral=True)
-        return
+allowed_string_ids = ["STR","DEX","VIT","INT","MND"] + list("ABCXYZ")
+allowed_string_ids_with_all = ["all"] + allowed_string_ids
 
+@bot.command(description="Assigns Dice Algebra to a Slot. When a Slot is used in a roll, it value will be put in parenthesis.")
+async def save_string(ctx, slot: discord.Option(str, choices=allowed_string_ids), value: discord.Option(str)):
     async with Session() as session:
         await session.merge(DiceString(
             discord_id=ctx.user.id,
-            dice_id=dice_id,
-            dice_str=dice_str
+            dice_id=slot,
+            dice_str=value
         ))
         await session.commit()
-    await ctx.respond(f"Saved \"{dice_str}\" to slot {dice_id}", ephemeral=True)
+    await ctx.respond(f"Saved \"{value}\" to slot {slot}", ephemeral=True)
     
-@bot.command()
-async def view_string(ctx, dice_id: discord.Option(str)):
-    if(dice_id == "all"):
+@bot.command(description="View a Slot's value. Use `all` to view all in one embed.")
+async def view_string(ctx, slot: discord.Option(str, choices=allowed_string_ids_with_all)):
+    if(slot == "all"):
         async with Session() as session:
             diceStrs = await session.stream_scalars(select(DiceString).filter_by(discord_id = ctx.user.id))
 
             embed = discord.Embed(title="Your saved strings")
             async for diceStr in diceStrs:
                 embed.add_field(name=diceStr.dice_id, value=diceStr.dice_str, inline=True)
-            await ctx.respond(None, embed=embed, ephemeral=True)
+            await ctx.respond(embed=embed, ephemeral=True)
             return
-
-    if (len(dice_id) != 1) or (dice_id not in string.ascii_uppercase):
-        await ctx.respond("ID must be exactly 1 capital letter.", ephemeral=True)
-        return
 
     async with Session() as session:
         diceStr = await session.get(DiceString, {
             "discord_id": ctx.user.id,
-            "dice_id": dice_id
+            "dice_id": slot
         })
         if diceStr is None:
-            await ctx.respond(f"Slot {dice_id} has nothing defined.", ephemeral=True)
+            await ctx.respond(f"Slot {slot} has nothing defined.", ephemeral=True)
         await ctx.respond(diceStr.dice_str, ephemeral=True)
 
-@bot.command()
-async def roll(ctx, dice_str: discord.Option(str)):
-    response = dice_str
+@bot.command(description="Rolls dice using the Dice Algebra notation.")
+async def roll(ctx, roll: discord.Option(str), title: discord.Option(str, required=False)):
+    response = roll
     saves = {}
+    if title is None:
+        title = "Results"
+    embed = discord.Embed(title=title)
 
     async with Session() as session:
-        dice_ids = [char for char in dice_str if char.isupper()]
-        for dice_id in dice_ids:
-            res = await session.get(DiceString, {
-                "discord_id": ctx.user.id,
-                "dice_id": dice_id
-            })
+        for slot in allowed_string_ids:
+            if slot in roll:
+                res = await session.get(DiceString, {
+                    "discord_id": ctx.user.id,
+                    "dice_id": slot
+                })
 
-            if res is None:
-                await ctx.respond(f"Slot {dice_id} has nothing defined. Cannot resolve Dice String.", ephemeral=True)
-                return
+                if res is None:
+                    await ctx.respond(f"Slot {slot} has nothing defined. Cannot resolve Dice String.", ephemeral=True)
+                    return
 
-            saves[dice_id] = res.dice_str
-            dice_str = dice_str.replace(dice_id, f"({res.dice_str})")
+                embed.add_field(name=slot, value=res.dice_str, inline=True)
+
+                roll = roll.replace(slot, f"({res.dice_str})")
 
     try:
-        roll = parser.parse(lexer.lex(dice_str))
+        total_roll = parser.parse(lexer.lex(roll))
     except:
-        await ctx.respond(f"Error in Dice String. Cannot resolve Dice String.\n`{response}`", ephemeral=True)
+        await ctx.respond(f"Error in Dice String. Cannot resolve Dice String.\nInput: `{roll}`\n`Slots Converted: {response}`", ephemeral=True)
         return
 
-    if(len(saves)>0):
-        response=f"{response}, {saves}\n{roll} = {roll.eval()}"
-    else:
-        response=f"{roll} = {roll.eval()}"
+    embed.add_field(name="Roll", value=total_roll)
+    embed.add_field(name="Total", value=total_roll.eval())
 
-    await ctx.respond(response)
+    await ctx.respond(embed=embed)
 
 bot.run(TOKEN)
