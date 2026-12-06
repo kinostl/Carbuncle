@@ -27,7 +27,7 @@ class DiceString(Base):
     dice_id: Mapped[str] = mapped_column(String(1), primary_key=True)
     dice_str: Mapped[str] = mapped_column(String(64)) #Might not matter because of how SQLITE works
 
-engine = create_async_engine("sqlite+aiosqlite:///carbuncle.sqlite3", echo=True)
+engine = create_async_engine("sqlite+aiosqlite:///carbuncle.sqlite3")
 
 async def init_db():
     async with engine.begin() as conn:

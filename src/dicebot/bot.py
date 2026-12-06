@@ -46,12 +46,13 @@ async def view_string(ctx, slot: discord.Option(str, choices=allowed_string_ids_
         })
         if diceStr is None:
             await ctx.respond(f"Slot {slot} has nothing defined.", ephemeral=True)
+            return
+
         await ctx.respond(diceStr.dice_str, ephemeral=True)
 
 @bot.command(description="Rolls dice using the Dice Algebra notation.")
 async def roll(ctx, roll: discord.Option(str), title: discord.Option(str, required=False)):
     response = roll
-    saves = {}
     if title is None:
         title = "Results"
     embed = discord.Embed(title=title)
