@@ -1,6 +1,8 @@
 # Carbuncle
 
-A dice rolling bot for general use, with some tiny optimizations for the FFXIV RPG
+A dice rolling bot for general use, written in pycord and sqlalchemy, with some tiny optimizations for the FFXIV RPG
+
+You need Poetry to edit this project.
 
 **Invite** https://discord.com/oauth2/authorize?client_id=1578971393578639542
 
@@ -10,9 +12,9 @@ Use save_string to save a string. You have a slot for each stat, and extras for 
 
 ## Common Example Rolls
 
-`1d20+STR` Ability roll using the saved slot system
-`2d20k1` d20 with advantage
-`2d20l1` d20 with disadvantage
+- `1d20+STR` Ability roll using the saved slot system
+- `2d20k1` d20 with advantage
+- `2d20l1` d20 with disadvantage
 
 you can also change the title of the embed when making a roll
 
