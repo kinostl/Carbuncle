@@ -51,7 +51,7 @@ async def view_string(ctx, slot: discord.Option(str, choices=allowed_string_ids_
         await ctx.respond(diceStr.dice_str, ephemeral=True)
 
 @bot.command(description="Rolls dice using the Dice Algebra notation.")
-async def roll(ctx, roll: discord.Option(str), title: discord.Option(str, required=False)):
+async def roll(ctx, roll: discord.Option(str, description="The dice algebra you wish to roll"), amount: discord.Option(int, required=False, default=1, description="How many times to roll the dice"), title: discord.Option(str, required=False, description="Replace the 'Results' title with something else.")):
     response = roll
     if title is None:
         title = "Results"
@@ -74,14 +74,26 @@ async def roll(ctx, roll: discord.Option(str), title: discord.Option(str, requir
                 roll = roll.replace(slot, f"({res.dice_str})")
 
     try:
-        total_roll = parser.parse(lexer.lex(roll))
+        roll_totals = []
+        r_x = range(amount)
+        for x in r_x:
+            roll_totals.append(parser.parse(lexer.lex(roll)))
     except:
         await ctx.respond(f"Error in Dice String. Cannot resolve Dice String.\nInput: `{roll}`\n`Slots Converted: {response}`", ephemeral=True)
         return
 
+    if amount < 2:
+        total_roll = roll_totals[0]
+        total_eval = roll_totals[0].eval()
+    else:
+        total_roll = "\n".join([f"{i}. **{x}**" for i, x in enumerate(roll_totals, 1)])
+        total_eval = "\n".join([f"{i}. {x.eval()}" for i, x in enumerate(roll_totals, 1)])
+
     embed.add_field(name="Roll", value=total_roll)
-    embed.add_field(name="Total", value=total_roll.eval())
+    embed.add_field(name="Total", value=total_eval)
 
     await ctx.respond(embed=embed)
 
+print("Starting Bot.")
 bot.run(TOKEN)
+print("Done.")
