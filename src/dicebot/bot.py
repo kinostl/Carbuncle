@@ -86,8 +86,8 @@ async def roll(ctx, roll: discord.Option(str, description="The dice algebra you 
         total_roll = roll_totals[0]
         total_eval = roll_totals[0].eval()
     else:
-        total_roll = "\n".join([f"{i}. **{x}**" for i, x in enumerate(roll_totals, 1)])
-        total_eval = "\n".join([f"{i}. {x.eval()}" for i, x in enumerate(roll_totals, 1)])
+        total_roll = "\n".join([f"{i}. {x}" for i, x in enumerate(roll_totals, 1)])
+        total_eval = "\n".join([f"{i}. **{x.eval()}**" for i, x in enumerate(roll_totals, 1)])
 
     embed.add_field(name="Roll", value=total_roll)
     embed.add_field(name="Total", value=total_eval)
