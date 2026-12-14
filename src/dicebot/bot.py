@@ -7,7 +7,12 @@ if(TOKEN is None):
 import discord
 from dice_db import Session, DiceString
 from dice_algebra import parser, lexer
+from mahjong_tiles import get_hand
+from slot_machine import SlotMachine
+
+
 import string
+
 
 bot = discord.Bot()
 
@@ -93,6 +98,23 @@ async def roll(ctx, roll: discord.Option(str, description="The dice algebra you 
     embed.add_field(name="Total", value=total_eval)
 
     await ctx.respond(embed=embed)
+
+@bot.command(description="She mahj on my jong dil i riichi")
+async def mahjong(ctx):
+    hand = get_hand()
+    hand = [x.tile for x in hand]
+    hand = " ".join(hand)
+    await ctx.respond(f"# {hand}")
+
+@bot.command(description="She mahj on my jong dil i riichi")
+async def slots(ctx, coins: discord.Option(int, choices=[1,2,3])):
+    slots = SlotMachine()
+    score = slots.getScore(coins)
+    pot = slots.getScore(3)
+    resp = f"{slots.getDisplay(coins)}\n\n**Reward:** {score}"
+    if(pot > score):
+        resp = f"{resp}\n-# If you spent 3 Coins, you could have won {pot} instead!"
+    await ctx.respond(resp)
 
 print("Starting Bot.")
 bot.run(TOKEN)
