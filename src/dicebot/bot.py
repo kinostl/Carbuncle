@@ -9,6 +9,7 @@ from dice_db import Session, DiceString
 from dice_algebra import parser, lexer
 from mahjong_tiles import get_hand
 from slot_machine import SlotMachine
+from chocobo_racing import get_race, print_race, Race
 
 
 import string
@@ -114,6 +115,39 @@ async def slots(ctx, coins: discord.Option(int, choices=[1,2,3])):
     resp = f"{slots.getDisplay(coins)}\n\n**Reward:** {score}"
     if(pot > score):
         resp = f"{resp}\n-# If you spent 3 Coins, you could have won {pot} instead!"
+    await ctx.respond(resp)
+
+@bot.command(description="Chocobo Racing! May optionally place one bet on one bird.")
+async def racing(ctx, coins: discord.Option(int, choices=range(1,4), required=False)=0, bird: discord.Option(int, choices=range(1,12), required=False)=0):
+    if(coins > 0 and bird < 1):
+        await ctx.respond("You need to choose a bird when you define a bet.", ephemeral=True)
+        return
+    if(bird > 0 and coins < 1):
+        await ctx.respond("You need to define a bet when you choose a bird.", ephemeral=True)
+        return
+
+    race: Race = get_race()
+    resp = ["```",print_race(race),"```"]
+
+    if(coins > 0 and bird > 0):
+        winner = race.winners[0]
+        second = race.winners[1]
+        winnings = 0
+
+        if(winner.id == bird):
+            winnings = coins * winner.payout
+        if(second.id == bird):
+            winnings = int(coins * (second.payout / 2))
+        for scratch in race.scratches:
+            if(scratch.id == bird):
+                winnings = coins
+                break
+
+        resp.append("")
+        resp.append(f"Your Bird: Bird #{bird}")
+        resp.append(f"Total Winnings: {winnings} MGP")
+
+    resp = "\n".join(resp)
     await ctx.respond(resp)
 
 print("Starting Bot.")
