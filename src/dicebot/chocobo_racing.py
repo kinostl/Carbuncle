@@ -82,7 +82,7 @@ def print_race(race: Race):
     results.append("")
     for bird in race.scratches:
         reason = random.choice(["DSQ", "DNF", "DNF", "DNF", "DNR", "DNS"])
-        results.append(f"{reason}\t Bird #{bird.id:<2} {bird.name:<18}\tREFUND")
+        results.append(f"XX {f"{bird.name} (#{bird.id})":<24}\t{reason} - REFUND")
     
     results.append("")
     bird = race.winners[0]
