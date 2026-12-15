@@ -78,7 +78,7 @@ def get_race()->dict[str, Bird]:
 def print_race(race: Race):
     results = []
     for i, bird in enumerate(race.winners):
-        results.append(f"{i+1:>2}. {f"{bird.name} (#{bird.id})":<24}\tTime: {bird.rounds_to_win:>3}s")
+        results.append(f"{i+1:<2} {f"{bird.name} (#{bird.id})":<24}\tTime: {bird.rounds_to_win:>3}s")
     results.append("")
     for bird in race.scratches:
         reason = random.choice(["DSQ", "DNF", "DNF", "DNF", "DNR", "DNS"])
