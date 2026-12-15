@@ -100,14 +100,14 @@ async def roll(ctx, roll: discord.Option(str, description="The dice algebra you 
 
     await ctx.respond(embed=embed)
 
-@bot.command(description="She mahj on my jong dil i riichi")
+@bot.command(description="Returns a valid winning Mahjong hand")
 async def mahjong(ctx):
     hand = get_hand()
     hand = [x.tile for x in hand]
     hand = " ".join(hand)
     await ctx.respond(f"# {hand}")
 
-@bot.command(description="She mahj on my jong dil i riichi")
+@bot.command(description="Slot machine! Place your bet and see if something lines up.")
 async def slots(ctx, coins: discord.Option(int, choices=[1,2,3])):
     slots = SlotMachine()
     score = slots.getScore(coins)
