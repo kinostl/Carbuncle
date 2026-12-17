@@ -54,6 +54,9 @@ class Table():
             )
     
     def gamble(self, coins: int, slot: Slot):
+        if len(self.fills) > 5:
+            return coins # maxed out rolls
+
         slots = []
         if slot.chara is None:
             for chara in Chara:
@@ -87,3 +90,28 @@ class Table():
             return coins * multiplier
         else:
             return 0
+    
+    def display(self):
+        counts = ["1️⃣ ", "2️⃣ ", "3️⃣ ", "4️⃣ ", "5️⃣ ", "6️⃣ "]
+        charas = ["🔹"]
+        for chara in Chara:
+            charas.append(chara)
+        charas = " ".join(charas)
+        rows = [charas]
+        for color in Color:
+            row = [color]
+            slot = Slot(
+                color=color,
+                chara=None
+            )
+            for chara in Chara:
+                slot.chara = chara
+                if slot in self.fills:
+                    idx = self.fills.index(slot)
+                    row.append(counts[idx])
+                else:
+                    row.append("🔹")
+            row = " ".join(row)
+            rows.append(row)
+        rows = "\n".join(rows)
+        return rows
