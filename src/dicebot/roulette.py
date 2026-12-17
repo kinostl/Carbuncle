@@ -76,7 +76,7 @@ class Table():
                     slots.append(nex)
         else:
             if slot in self.empty:
-                slots.append(nex)
+                slots.append(slot)
 
         remaining = len(slots)
         if(remaining == 0):
