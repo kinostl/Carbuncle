@@ -10,6 +10,7 @@ from dice_algebra import parser, lexer
 from mahjong_tiles import get_hand
 from slot_machine import SlotMachine
 from chocobo_racing import get_race, print_race, Race
+from roulette import Chara, Color, Table, Slot
 
 
 import string
@@ -115,6 +116,28 @@ async def slots(ctx, coins: discord.Option(int, choices=[1,2,3])):
     resp = f"{slots.getDisplay(coins)}\n\n**Reward:** {score}"
     if(pot > score):
         resp = f"{resp}\n-# If you spent 3 Coins, you could have won {pot} instead!"
+    await ctx.respond(resp)
+
+@bot.command(description="Rolls 6 times, 12 slots. Balls stay. Multiplier based on possible spots (1=12,2=6,3=4,4=3).")
+async def roulette(ctx, coins: discord.Option(int, choices=[1,2,3]), color: discord.Option(Color, required=False)=None, chara: discord.Option(Chara, required=False)=None):
+    if(chara is None and color is None):
+        await ctx.respond(f"Must define color (4 slots), character (3 slots), or both (1 slot).", ephemeral=True)
+        return
+    
+    table = Table.from_template()
+    target = Slot(
+        chara=chara,
+        color=color
+    )
+
+    total = 0
+    for x in range(6):
+        score = table.gamble(coins, target)
+        if(score < 0):
+            score = 0
+        total = total + score
+
+    resp=f"{table.display()}\n**Reward** {total} coins."
     await ctx.respond(resp)
 
 @bot.command(description="Chocobo Racing! May optionally place one bet on one bird.")

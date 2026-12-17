@@ -15,7 +15,7 @@ from enum import IntEnum, auto, Enum, StrEnum
 import random
 
 class Color(StrEnum):
-    RED = "❤️ " ## Red Heart Base Heart
+    RED = "❤️"
     GREEN = "💚"
     BLUE = "💙"
 
@@ -55,7 +55,7 @@ class Table():
     
     def gamble(self, coins: int, slot: Slot):
         if len(self.fills) > 5:
-            return coins # maxed out rolls
+            return -1 # maxed out rolls
 
         slots = []
         if slot.chara is None:
@@ -80,7 +80,7 @@ class Table():
 
         remaining = len(slots)
         if(remaining == 0):
-            return coins # You already won
+            return -2 # You already won
 
         multiplier = [12, 6, 4, 3][remaining-1]
         choice = random.choice(self.empty)
@@ -92,7 +92,7 @@ class Table():
             return 0
     
     def display(self):
-        counts = ["1️⃣ ", "2️⃣ ", "3️⃣ ", "4️⃣ ", "5️⃣ ", "6️⃣ "]
+        counts = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"]
         charas = ["🔹"]
         for chara in Chara:
             charas.append(chara)
